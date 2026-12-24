@@ -109,4 +109,6 @@ sfdk build-shell ./build.sh # the RPM ends up in RPMS/aarch64/
 
 Some of these formats may be covered by patents in some countries.
 
+Discussion and feedback: [forum.sailfishos.org/t/38372](https://forum.sailfishos.org/t/38372)
+
 *(Written with help from Claude Code; tested and checked by me.)*
