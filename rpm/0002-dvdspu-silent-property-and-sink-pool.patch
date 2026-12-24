@@ -1,0 +1,117 @@
+--- a/gst/dvdspu/gstdvdspu.c
++++ b/gst/dvdspu/gstdvdspu.c
+@@ -42,6 +42,7 @@
+ 
+ #include <gst/gst.h>
+ 
++#include "sinkpool.h"
+ #include "gstdvdspu.h"
+ 
+ GST_DEBUG_CATEGORY (dvdspu_debug);
+@@ -132,6 +133,48 @@
+ dvdspu_handle_vid_buffer (GstDVDSpu * dvdspu, GstBuffer * buf);
+ static void gst_dvd_spu_handle_dvd_event (GstDVDSpu * dvdspu, GstEvent * event);
+ 
++enum
++{
++  PROP_0,
++  PROP_SILENT
++};
++
++static void
++gst_dvd_spu_set_property (GObject * object, guint prop_id,
++    const GValue * value, GParamSpec * pspec)
++{
++  GstDVDSpu *dvdspu = GST_DVD_SPU (object);
++
++  switch (prop_id) {
++    case PROP_SILENT:
++      DVD_SPU_LOCK (dvdspu);
++      dvdspu->silent = g_value_get_boolean (value);
++      DVD_SPU_UNLOCK (dvdspu);
++      break;
++    default:
++      G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
++      break;
++  }
++}
++
++static void
++gst_dvd_spu_get_property (GObject * object, guint prop_id,
++    GValue * value, GParamSpec * pspec)
++{
++  GstDVDSpu *dvdspu = GST_DVD_SPU (object);
++
++  switch (prop_id) {
++    case PROP_SILENT:
++      DVD_SPU_LOCK (dvdspu);
++      g_value_set_boolean (value, dvdspu->silent);
++      DVD_SPU_UNLOCK (dvdspu);
++      break;
++    default:
++      G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
++      break;
++  }
++}
++
+ static void
+ gst_dvd_spu_class_init (GstDVDSpuClass * klass)
+ {
+@@ -143,6 +186,15 @@
+ 
+   gobject_class->dispose = (GObjectFinalizeFunc) gst_dvd_spu_dispose;
+   gobject_class->finalize = (GObjectFinalizeFunc) gst_dvd_spu_finalize;
++  gobject_class->set_property = gst_dvd_spu_set_property;
++  gobject_class->get_property = gst_dvd_spu_get_property;
++
++  /* subtitleoverlay looks for this property; without it, it rebuilds the video
++   * chain each time the subtitles are muted or unmuted */
++  g_object_class_install_property (gobject_class, PROP_SILENT,
++      g_param_spec_boolean ("silent", "Silent",
++          "Whether to hide the subpictures", FALSE,
++          G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS));
+ 
+   gstelement_class->change_state = gst_dvd_spu_change_state;
+ 
+@@ -826,9 +878,9 @@
+   /* If we have an active SPU command set, we store a copy of the frame in case
+    * we hit a still and need to draw on it. Otherwise, a reference is
+    * sufficient in case we later encounter a still */
+-  if ((dvdspu->spu_state.flags & SPU_STATE_FORCED_DSP) ||
++  if (!dvdspu->silent && ((dvdspu->spu_state.flags & SPU_STATE_FORCED_DSP) ||
+       ((dvdspu->spu_state.flags & SPU_STATE_FORCED_ONLY) == 0 &&
+-          (dvdspu->spu_state.flags & SPU_STATE_DISPLAY))) {
++          (dvdspu->spu_state.flags & SPU_STATE_DISPLAY)))) {
+     if (using_ref == FALSE) {
+       GstBuffer *copy;
+ 
+@@ -1088,6 +1140,7 @@
+     gboolean redraw = (dvdspu->spu_state.flags & SPU_STATE_FORCED_DSP);
+     redraw |= (dvdspu->spu_state.flags & SPU_STATE_FORCED_ONLY) == 0 &&
+         (dvdspu->spu_state.flags & SPU_STATE_DISPLAY);
++    redraw &= !dvdspu->silent;
+ 
+     if (redraw) {
+       GstBuffer *buf = gst_buffer_ref (dvdspu->ref_frame);
+@@ -1755,6 +1808,9 @@
+   GstDVDSpu *dvdspu = (GstDVDSpu *) element;
+   GstStateChangeReturn ret;
+ 
++  if (transition == GST_STATE_CHANGE_NULL_TO_READY)
++    sink_pool_fix_install ();
++
+   ret = GST_ELEMENT_CLASS (parent_class)->change_state (element, transition);
+ 
+   switch (transition) {
+--- a/gst/dvdspu/gstdvdspu.h
++++ b/gst/dvdspu/gstdvdspu.h
+@@ -116,6 +116,9 @@
+ 
+   /* Overlay composition */
+   gboolean attach_compo_to_buffer;
++
++  /* When TRUE, subpictures are parsed but not drawn */
++  gboolean silent;
+   GstVideoOverlayComposition *composition;
+ };
+ 
