@@ -4,6 +4,10 @@ Some of my films had no picture, no sound or no subtitles on the Jolla Phone (20
 
 **gst-extra-codecs** is one RPM that adds them to GStreamer, so the applications that play through it get them without being changed. I use it with the stock **Gallery** for files on the phone and with [Lautta](https://github.com/muhnschein/lautta) for films on a network share.
 
+<p align="center">
+  <img src="screenshots/video-controls/name-size-resolution.jpeg" width="85%" alt="A film with subtitles in the Gallery of the Jolla Phone; its name, size and resolution are at the top left">
+</p>
+
 ## What plays
 
 ✅ = played by me on the phone with this package · 🔧 = decoded without error on the phone from the command line, not watched · ❌ = not supported
@@ -53,6 +57,23 @@ echo 'QT_GSTREAMER_PLAYBIN_FLAGS=4' > /var/lib/environment/nemo/61-subtitles.con
 ```
 
 then reboot. The package does not do it for you.
+
+## Screenshots
+
+Taken on the Jolla Phone (2026) in the stock Gallery with my own video controls. **The controls are a [separate patch](https://forum.sailfishos.org/t/37246), not part of this package.**
+
+<table>
+  <tr>
+    <td width="50%"><img src="screenshots/video-controls/audio-tracks.jpeg" alt="List of audio tracks over the film"><br><b>Audio tracks</b>: pick the language or the commentary</td>
+    <td width="50%"><img src="screenshots/video-controls/subtitles.jpeg" alt="List of subtitle languages over the film"><br><b>Subtitles</b>: pick the language</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="screenshots/video-controls/brightness.jpeg" alt="Brightness indicator at 8 %"><br><b>Brightness</b>: slide on the left side</td>
+    <td width="50%"><img src="screenshots/video-controls/volume.jpeg" alt="Volume indicator at 67 %"><br><b>Volume</b>: slide on the right side</td>
+  </tr>
+</table>
+
+<sub>Film: <i>Elephants Dream</i>, © 2006 Blender Foundation / Netherlands Media Art Institute, CC-BY 2.5, <a href="https://www.elephantsdream.org">www.elephantsdream.org</a></sub>
 
 ## Over the network
 
