@@ -14,10 +14,9 @@ Since 1.1.0 it also plays the **4K** videos that the video chip refuses, and giv
 
 ✅ = played by me on the phone with this package · 🔧 = decoded without error on the phone from the command line, not watched · ❌ = not supported
 
-### Video
-
 | Format | Stock Sailfish OS | With the package | Local file (Gallery) | Network, SMB (Lautta) |
-|---|---|---|---|---|
+|---|:---:|:---:|:---:|:---:|
+| **🎬 VIDEO** | | | | |
 | **AV1** | ❌ | **added**, software | ✅ | ✅ |
 | **MS-MPEG4 v1/v2/v3** (old DivX 3) | ❌ | **added**, software | ✅ v3, 🔧 v1 and v2 | ✅ v2 and v3 |
 | **H.264, HEVC, VP9 in 4K** (above 2560x1440) | ❌ | **added**, software | ✅ | ✅ VP9 and HEVC 10-bit |
@@ -27,11 +26,7 @@ Since 1.1.0 it also plays the **4K** videos that the video chip refuses, and giv
 | VP9 up to 2560x1440 | hardware | unchanged | 🔧 | ✅ |
 | MPEG-4 (DivX 4/5, Xvid), MPEG-1/2, VP8, Theora, H.263 | software | unchanged | 🔧 | ✅ |
 | WMV / VC-1 | ❌ | ❌ | ❌ | ❌ |
-
-### Audio
-
-| Format | Stock Sailfish OS | With the package | Local file (Gallery) | Network, SMB (Lautta) |
-|---|---|---|---|---|
+| **🔊 AUDIO** | | | | |
 | **E-AC3** (Dolby Digital Plus) | ❌ | **added** | ✅ | ✅ |
 | **DTS** | ❌ | **added** | ✅ | ✅ |
 | **TrueHD** | ❌ | **added** | ✅ | ✅ |
@@ -41,11 +36,7 @@ Since 1.1.0 it also plays the **4K** videos that the video chip refuses, and giv
 | MP3 | yes | unchanged | ✅ | ✅ |
 | MP2, FLAC, ALAC (in MP4, not in MKV), Vorbis, Speex | yes | unchanged | 🔧 | ✅ |
 | WMA | ❌ | ❌ | ❌ | ❌ |
-
-### Subtitles inside the file
-
-| Format | Stock Sailfish OS | With the package | Local file (Gallery) | Network, SMB (Lautta) |
-|---|---|---|---|---|
+| **💬 SUBTITLES INSIDE THE FILE** | | | | |
 | **PGS** (Blu-ray, pictures) | ❌ | **added** | ✅ | ✅ |
 | **VobSub** (DVD, pictures) | ❌ | **added** | ✅ | ✅ |
 | SRT (text) | decoder present, display off (*) | unchanged | ✅ | ✅ |
