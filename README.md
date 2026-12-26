@@ -78,6 +78,8 @@ The processor does not shrink the picture: the full 4K picture goes to the displ
 
 My clips were smooth in the Gallery, and over SMB in Lautta for VP9 and HEVC 10-bit. With sound they stayed in sync, after a jump too. They last 45 seconds: I have not played a whole 4K film.
 
+My 4K HEVC clips are 15 to 20 Mbit/s. Full 4K Blu-ray copies have a much higher bitrate: a user reports that they start, but are choppy, with all 8 cores above 90%. For these, a 1080p version is the better choice.
+
 On any other phone, the hardware decoder keeps the first place and these decoders are only a fallback. I could not test that.
 
 ## Processor and heat
