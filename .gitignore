@@ -1,4 +1,4 @@
-/rpm/*.tar.xz
+/rpm/*.tar.?z
 /rpmbuild/
 /RPMS/
 /.sfdk/

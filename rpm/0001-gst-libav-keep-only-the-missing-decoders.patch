@@ -96,7 +96,69 @@
  #include "gstavviddec.h"
  
  GST_DEBUG_CATEGORY_STATIC (GST_CAT_PERFORMANCE);
-@@ -348,7 +349,8 @@
+@@ -262,6 +263,52 @@
+           DEFAULT_STD_COMPLIANCE, G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS));
+ }
+ 
++/* What droidvdec cannot decode, measured on the Jolla Phone (2026): pictures
++ * beyond 2560x1440 in either direction, chroma other than 4:2:0, and 12 bits.
++ * For the formats that it handles, these decoders accept nothing else, so
++ * everything the hardware can play stays in hardware. */
++static gboolean
++has_hardware_decoder (enum AVCodecID id)
++{
++  return id == AV_CODEC_ID_H264 || id == AV_CODEC_ID_HEVC
++      || id == AV_CODEC_ID_VP9;
++}
++
++/* The limits above are those of one phone, the Jolla Phone (2026). On any other
++ * one the hardware decoder keeps the first place, and these decoders are only a
++ * fallback. The file is read under /usr/lib because the sandbox of the
++ * applications hides /etc/hw-release and the device tree. */
++static gboolean
++known_hardware_limits (void)
++{
++  gchar *release = NULL;
++  gboolean known = FALSE;
++
++  if (g_file_get_contents ("/usr/lib/hw-release", &release, NULL, NULL)) {
++    known = strstr (release, "\nID=jp2601\n") != NULL;
++    g_free (release);
++  }
++  return known;
++}
++
++static GstCaps *
++only_beyond_hardware (GstCaps * caps)
++{
++  const gchar *type = gst_structure_get_name (gst_caps_get_structure (caps, 0));
++  gchar *desc = g_strdup_printf ("%s, width=[2561,16384]; %s, height=[2561,16384]; "
++      "%s, width=[1441,16384], height=[1441,16384]; "
++      "%s, chroma-format={(string)4:0:0,(string)4:2:2,(string)4:4:4}; "
++      "%s, bit-depth-luma=(uint)12", type, type, type, type, type);
++  GstCaps *limits = gst_caps_from_string (desc);
++  GstCaps *result = gst_caps_intersect_full (limits, caps,
++      GST_CAPS_INTERSECT_FIRST);
++
++  g_free (desc);
++  gst_caps_unref (limits);
++  gst_caps_unref (caps);
++  return result;
++}
++
+ static void
+ gst_ffmpegviddec_subclass_init (GstFFMpegXVidDecClass * klass,
+     gconstpointer class_data)
+@@ -295,6 +342,8 @@
+     GST_DEBUG ("Couldn't get sink caps for decoder '%s'", in_plugin->name);
+     sinkcaps = gst_caps_new_empty_simple ("unknown/unknown");
+   }
++  if (has_hardware_decoder (in_plugin->id))
++    sinkcaps = only_beyond_hardware (sinkcaps);
+   srccaps = gst_ffmpeg_codectype_to_video_caps (NULL,
+       in_plugin->id, FALSE, in_plugin);
+   if (!srccaps) {
+@@ -348,7 +397,8 @@
            DEFAULT_OUTPUT_CORRUPT, G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS));
  
    caps = klass->in_plugin->capabilities;
@@ -106,7 +168,7 @@
      g_object_class_install_property (G_OBJECT_CLASS (klass), PROP_MAX_THREADS,
          g_param_spec_int ("max-threads", "Maximum decode threads",
              "Maximum number of worker threads to spawn. (0 = auto)",
-@@ -669,7 +671,11 @@
+@@ -669,7 +719,11 @@
        ffmpegdec->context->thread_type = FF_THREAD_SLICE | FF_THREAD_FRAME;
    }
  
@@ -119,7 +181,7 @@
      /* When thread type is FF_THREAD_FRAME, extra latency is introduced equal
       * to one frame per thread. We thus need to calculate the thread count ourselves */
      if ((!(oclass->in_plugin->capabilities & AV_CODEC_CAP_OTHER_THREADS)) ||
-@@ -1361,11 +1367,11 @@
+@@ -1361,11 +1415,11 @@
     * support field-based interlacing. Add some defensive checks to check for
     * a "common" aspect ratio. */
    out_dframe = ffmpegdec->picture->opaque;
@@ -133,7 +195,7 @@
            GST_VIDEO_BUFFER_FLAG_ONEFIELD) &&
        gst_video_is_common_aspect_ratio (ffmpegdec->pic_width,
            ffmpegdec->pic_height, 1, 2) &&
-@@ -1977,6 +1983,12 @@
+@@ -1977,6 +2031,12 @@
      gst_buffer_replace (&out_dframe->buffer, NULL);
    }
  
@@ -146,7 +208,7 @@
    /* Extract auxilliary info not stored in the main AVframe */
    {
      GstVideoInfo *in_info = &ffmpegdec->input_state->info;
-@@ -2414,6 +2426,8 @@
+@@ -2414,6 +2474,8 @@
  {
    GstFFMpegXVidDec *ffmpegdec = GST_FFMPEGVIDDEC (decoder);
  
@@ -155,20 +217,20 @@
    GST_OBJECT_LOCK (ffmpegdec);
    av_frame_free (&ffmpegdec->picture);
    if (ffmpegdec->context)
-@@ -2875,6 +2889,12 @@
+@@ -2875,6 +2937,12 @@
    GST_LOG ("Registering decoders");
  
    while ((in_plugin = (AVCodec *) av_codec_iterate (&i))) {
 +    /* only the decoders that the system plugin does not provide */
 +    static const gchar *wanted[] = { "eac3", "dca", "truehd", "mlp",
-+      "msmpeg4v1", "msmpeg4v2", "msmpeg4", "libdav1d", NULL
++      "msmpeg4v1", "msmpeg4v2", "msmpeg4", "libdav1d", "hevc", "h264", "vp9", NULL
 +    };
 +    if (!g_strv_contains (wanted, in_plugin->name))
 +      continue;
      gchar *type_name;
      gchar *plugin_name;
  
-@@ -2912,7 +2932,8 @@
+@@ -2912,7 +2980,8 @@
      /* No decoders depending on external libraries (we don't build them, but
       * people who build against an external ffmpeg might have them.
       * We have native gstreamer plugins for all of those libraries anyway. */
@@ -178,3 +240,13 @@
        GST_DEBUG
            ("Not using external library decoder %s. Use the gstreamer-native ones instead.",
            in_plugin->name);
+@@ -3040,6 +3109,9 @@
+         rank = GST_RANK_MARGINAL;
+         break;
+     }
++    /* droidvdec is PRIMARY + 1 and does not hand over what it cannot decode */
++    if (has_hardware_decoder (in_plugin->id))
++      rank = known_hardware_limits ()? GST_RANK_PRIMARY + 2 : GST_RANK_PRIMARY;
+     if (!gst_element_register (plugin, type_name, rank, type)) {
+       g_warning ("Failed to register %s", type_name);
+       g_free (type_name);
