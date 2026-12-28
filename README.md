@@ -10,6 +10,23 @@ Since 1.1.0 it also plays the **4K** videos that the video chip refuses, and giv
   <img src="screenshots/video-controls/name-size-resolution.jpeg" width="85%" alt="A film with subtitles in the Gallery of the Jolla Phone; its name, size and resolution are at the top left">
 </p>
 
+## Download
+
+For everything shown here, install the **two packages**. Both files are on [**this download page**](https://github.com/bigbob-fun/sailfishos-video-controls/releases/latest).
+
+| Package | What it brings |
+|---|---|
+| **gst-extra-codecs** | the formats: AV1, E-AC3, DTS, TrueHD, 4K, Blu-ray and DVD subtitles |
+| **sailfishos-video-controls** (new, 28 December) | the buttons: choice of the **audio track** and of the **subtitles**, gestures, in Gallery and Lautta |
+
+You need Patchmanager 3.x for the second one. In the folder where the two files were saved:
+
+```
+devel-su rpm -U gst-extra-codecs-1.1.0-1.bigbob.fun.aarch64.rpm sailfishos-video-controls-1.0.0-1.bigbob.fun.aarch64.rpm
+```
+
+Then turn on the two patches in **Settings → Patchmanager** and **restart the phone**. The details, and how to remove it, are in the [README](https://github.com/bigbob-fun/sailfishos-video-controls#install).
+
 ## What plays
 
 ✅ = played by me on the phone with this package · 🔧 = decoded without error on the phone from the command line, not watched · ❌ = not supported
@@ -51,11 +68,11 @@ devel-su
 echo 'QT_GSTREAMER_PLAYBIN_FLAGS=4' > /var/lib/environment/nemo/61-subtitles.conf
 ```
 
-then reboot. The package does not do it for you.
+then reboot. **sailfishos-video-controls** does it for you; gst-extra-codecs alone does not.
 
 ## Screenshots
 
-Taken on the Jolla Phone (2026) in the stock Gallery with my own video controls. **The controls are a [separate patch](https://forum.sailfishos.org/t/37246), not part of this package.**
+Taken on the Jolla Phone (2026) in the stock Gallery with my own video controls. **The controls come with the second package, [sailfishos-video-controls](https://github.com/bigbob-fun/sailfishos-video-controls).**
 
 <table>
   <tr>
@@ -124,14 +141,14 @@ The package only decodes: it does not care where the file comes from. Everything
 
 With AV1 or picture subtitles, jumping in a film could freeze the application ("not responding"). The video sink (`droideglsink`) offers a pool of only two images to software decoded video: on a jump, the application waits for the video converter, which waits for a free image. While one of the added video or subtitle formats plays, the package raises this to six, in memory only. The proper fix belongs in gst-droid.
 
-One case is not covered: H.264 or H.265 with **text** subtitles. I had the same hang there in the Gallery in early December, and fixed it on my phone in my own Gallery module, not in this package. In Lautta I did not see it with two such films (SRT and ASS).
+One case is not covered: H.264 or H.265 with **text** subtitles. I had the same hang there in the Gallery in early December. **sailfishos-video-controls** fixes it there; gst-extra-codecs alone does not. In Lautta I did not see it with two such films (SRT and ASS).
 
 ## Good to know
 
 - **One system file is replaced**, the video thumbnail program (see above). The rest is added: two GStreamer plugins, a script and licences.
 - **Everything added is decoded by the processor.** The video chip of this phone has no AV1 decoder. See "Processor and heat" above. Picture subtitles add 0.5 to 0.9 core in 1080p.
 - **Tested only on the Jolla Phone (2026)**, aarch64, Sailfish OS 5.2.0.22 and 5.2.0.23. It needs GStreamer 1.26, so older releases are out.
-- My phone also has my own Gallery patch for choosing subtitle and audio tracks. The package does not need it, but I have not tested the Gallery without it.
+- Alone, this package plays the default audio track. To choose another one, add **sailfishos-video-controls**. I have not tested the Gallery without it.
 - After a Sailfish OS update that changes GStreamer, it may have to be rebuilt.
 
 ## Install
