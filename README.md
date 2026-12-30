@@ -19,10 +19,12 @@ For everything shown here, install the **two packages**. Both files are on [**th
 | **gst-extra-codecs** | the formats: AV1, E-AC3, DTS, TrueHD, 4K, Blu-ray and DVD subtitles |
 | **sailfishos-video-controls** (new, 28 December) | the buttons: choice of the **audio track** and of the **subtitles**, gestures, in Gallery and Lautta |
 
-You need Patchmanager 3.x for the second one. In the folder where the two files were saved:
+You need Patchmanager 3.x for the second one. As root (`devel-su`), download the [release](https://github.com/bigbob-fun/sailfishos-video-controls/releases/latest) into a dedicated folder and install the two files from there:
 
 ```
-devel-su rpm -U gst-extra-codecs-1.1.0-1.bigbob.fun.aarch64.rpm sailfishos-video-controls-1.0.0-1.bigbob.fun.aarch64.rpm
+mkdir -p ~/bigbob-deployments && cd ~/bigbob-deployments && rm -f ./*.rpm
+curl -fsSL https://api.github.com/repos/bigbob-fun/sailfishos-video-controls/releases/latest | grep -oE '"browser_download_url": *"[^"]+\.rpm"' | cut -d '"' -f4 | while read -r u; do curl -JLO "$u"; done
+rpm -U ./gst-extra-codecs-*.rpm ./sailfishos-video-controls-*.rpm
 ```
 
 Then turn on the two patches in **Settings → Patchmanager** and **restart the phone**. The details, and how to remove it, are in the [README](https://github.com/bigbob-fun/sailfishos-video-controls#install).
@@ -153,10 +155,12 @@ One case is not covered: H.264 or H.265 with **text** subtitles. I had the same 
 
 ## Install
 
-Download the RPM from the [release page](https://github.com/bigbob-fun/sailfishos-gst-extra-codecs/releases/latest), then in the folder where it was saved:
+As root (`devel-su`), download the [release](https://github.com/bigbob-fun/sailfishos-gst-extra-codecs/releases/latest) into a dedicated folder and install from there:
 
 ```
-devel-su rpm -U gst-extra-codecs-1.1.0-1.bigbob.fun.aarch64.rpm
+mkdir -p ~/bigbob-deployments && cd ~/bigbob-deployments && rm -f ./*.rpm
+curl -fsSL https://api.github.com/repos/bigbob-fun/sailfishos-gst-extra-codecs/releases/latest | grep -oE '"browser_download_url": *"[^"]+\.rpm"' | cut -d '"' -f4 | while read -r u; do curl -JLO "$u"; done
+rpm -U ./gst-extra-codecs-*.rpm
 ```
 
 Close and reopen the player. To remove it: `devel-su rpm -e gst-extra-codecs`.
